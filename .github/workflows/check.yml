@@ -6,7 +6,7 @@ name: VPN Gate Node Check
 
 on:
   schedule:
-   - cron: '0 */2 * * *'
+   - cron: '0 */8 * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -68,6 +68,22 @@ jobs:
           EDGE_PER_NODE: '3'
           MIN_SUCCESS_RATIO: '0'
         run: python vpngate.py
+
+      - name: Generate direct SSTP subscription
+        run: |
+          python3 - <<'PY'
+          import base64, re
+          seen = {}
+          for line in open('public/nodes.txt', encoding='utf-8'):
+              m = re.match(r'^[^#]+#(.+?)(?:-线\d+)?\$(sstp://\S+)$', line.strip())
+              if m:
+                  name, link = m.group(1), m.group(2)
+                  seen.setdefault(link, f"{link}#{name}")
+          lines = list(seen.values())
+          open('public/sstp.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+          open('public/sub.txt', 'w').write(base64.b64encode(('\n'.join(lines) + '\n').encode()).decode())
+          print(f"direct SSTP nodes: {len(lines)}")
+          PY
 
       - name: Ensure GitHub Pages is enabled
         env:

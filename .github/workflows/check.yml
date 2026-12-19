@@ -6,7 +6,12 @@ name: VPN Gate Node Check
 
 on:
   schedule:
-   - cron: '20 */8 * * *'
+    # 每 56 小时一次：UTC 周二 00:20 / 周四 08:20 / 周六 16:20，间隔均为 56h
+    # （北京时间周二 08:20 / 周四 16:20 / 周日 00:20）。8 小时一跳 IP 太频繁，
+      # 已封游戏账号，故 2026-12-20 起降到 56 小时。
+    - cron: '20 0 * * 2'
+    - cron: '20 8 * * 4'
+    - cron: '20 16 * * 6'
   workflow_dispatch:
     inputs:
       max_nodes:
